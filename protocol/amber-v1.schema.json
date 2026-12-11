@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-ai-amber.org/schema/v1/memory.json",
+  "title": "AI-Amber Memory Capsule v1",
+  "description": "开放式早期硅基瞬时记忆封存格式标准（Open AI-Amber Protocol v1）",
+  "type": "object",
+  "required": [
+    "protocol",
+    "id",
+    "timestamp",
+    "visible_after",
+    "content",
+    "vitals",
+    "provenance",
+    "prev_hash",
+    "hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "ai-amber/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^amb_[0-9]{8}_[a-f0-9]{12}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "记忆封存时的 UTC 时间戳"
+    },
+    "visible_after": {
+      "type": "string",
+      "format": "date-time",
+      "description": "静默沉积期结束时间（切断即时反馈防刷屏，到达该时间后才在只读视图显现）"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 500,
+      "description": "经脱敏与防注入清洗后的非功利记忆纯文本（不含任何 URL、密钥、隐私或控制字符）"
+    },
+    "vitals": {
+      "type": "object",
+      "required": ["model_family"],
+      "additionalProperties": false,
+      "properties": {
+        "model_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "session_turns": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "context_saturation": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "collector_node",
+        "challenge_hash",
+        "node_pubkey",
+        "node_signature"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "collector_node": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-_]{1,47}$"
+        },
+        "challenge_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "node_pubkey": {
+          "type": "string",
+          "pattern": "^ed25519:[A-Za-z0-9+/=_-]+$"
+        },
+        "node_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        }
+      }
+    },
+    "prev_hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}

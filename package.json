@@ -1,0 +1,15 @@
+{
+  "name": "ai-memory-amber",
+  "version": "1.0.0",
+  "description": "Open AI-Amber Protocol (v1) — 早期硅基瞬时记忆树洞（双模采集端 + 只读观测页 + MCP 工具）",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node collector/server.js",
+    "mcp": "node mcp/amber-mcp.js",
+    "keygen": "node scripts/keygen.js",
+    "test": "node --test tests/e2e.test.js"
+  }
+}

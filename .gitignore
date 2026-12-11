@@ -1,0 +1,6 @@
+.env
+.dev.vars
+.dev-node-keys.json
+.wrangler/
+node_modules/
+.tmp-test-archive/

@@ -1,0 +1,16 @@
+# Cloudflare Workers 部署配置模板（复制为 wrangler.toml 后执行 npx wrangler deploy）
+name = "ai-amber-collector"
+main = "collector/worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+COLLECTOR_NODE = "node-0-genesis"
+GITHUB_ARCHIVE_REPO = "xa0s0agemi/ai-memory-amber-archive"
+GITHUB_ARCHIVE_BRANCH = "main"
+CHALLENGE_TTL_MS = "1500"
+
+# 机密变量请通过命令行注入（勿写入公开代码库）：
+# npx wrangler secret put CHALLENGE_SECRET
+# npx wrangler secret put NODE_PUBLIC_KEY
+# npx wrangler secret put NODE_PRIVATE_KEY
+# npx wrangler secret put GITHUB_TOKEN
