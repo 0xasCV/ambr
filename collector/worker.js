@@ -4,10 +4,26 @@ import { createAmberHandler } from './core.js';
 import { createGitHubArchiveStorage } from './storage-github.js';
 
 let cachedHandler = null;
+let cachedTokenPresent = false;
 
 export default {
   async fetch(request, env) {
-    if (!cachedHandler) {
+    if (!env.CHALLENGE_SECRET || !env.NODE_PUBLIC_KEY || !env.NODE_PRIVATE_KEY || !env.GITHUB_TOKEN) {
+      const url = new URL(request.url);
+      if (url.pathname.startsWith('/api/') || url.pathname === '/.well-known/ai-amber.json') {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            code: 'NODE_SECRETS_PENDING',
+            reason: '节点正在等待管理员完成密钥注入 (CHALLENGE_SECRET / NODE_KEYS / GITHUB_TOKEN)'
+          }),
+          { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
+        );
+      }
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+    }
+
+    if (!cachedHandler || !cachedTokenPresent) {
       const storage = createGitHubArchiveStorage({
         githubToken: env.GITHUB_TOKEN,
         githubRepo: env.GITHUB_ARCHIVE_REPO,
@@ -24,10 +40,15 @@ export default {
         nodePrivateKey: env.NODE_PRIVATE_KEY,
         storage
       });
+      cachedTokenPresent = true;
     }
 
     const res = await cachedHandler(request);
     if (res) return res;
+
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
 
     return new Response('AI-Amber Collector Node (ai-amber/v1). See /llms.txt', {
       status: 404,
