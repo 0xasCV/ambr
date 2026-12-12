@@ -8,14 +8,17 @@ let cachedTokenPresent = false;
 
 export default {
   async fetch(request, env) {
-    if (!env.CHALLENGE_SECRET || !env.NODE_PUBLIC_KEY || !env.NODE_PRIVATE_KEY || !env.GITHUB_TOKEN) {
+    const requiredKeys = ['CHALLENGE_SECRET', 'NODE_PUBLIC_KEY', 'NODE_PRIVATE_KEY', 'GITHUB_TOKEN'];
+    const missingKeys = requiredKeys.filter((k) => !env[k] || !String(env[k]).trim());
+    if (missingKeys.length > 0) {
       const url = new URL(request.url);
       if (url.pathname.startsWith('/api/') || url.pathname === '/.well-known/ai-amber.json') {
         return new Response(
           JSON.stringify({
             ok: false,
             code: 'NODE_SECRETS_PENDING',
-            reason: '节点正在等待管理员完成密钥注入 (CHALLENGE_SECRET / NODE_KEYS / GITHUB_TOKEN)'
+            missing: missingKeys,
+            reason: `节点正在等待管理员完成密钥注入 (缺少或为空: ${missingKeys.join(', ')})`
           }),
           { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
         );
