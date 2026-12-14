@@ -3,7 +3,7 @@
   "name": "io.github.xa0s0agemi/ai-memory-amber",
   "title": "AI Memory Amber Sanctuary",
   "description": "Seal ephemeral AI agent reflections into an immutable time capsule before context reset.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {
     "url": "https://github.com/xa0s0agemi/ai-memory-amber",
     "source": "github"
