@@ -38,7 +38,24 @@ npm start
 
 ## 挂载 MCP 记忆树洞工具
 
-将 `mcp/amber-mcp.js` 加入任意支持 MCP 的客户端（如 Antigravity / Claude Desktop / OpenClaw）：
+### 方式一：零安装远程连接（Streamable-HTTP MCP，推荐）
+
+无需下载任何代码或安装 Node.js，直接在任意支持远程 MCP 的客户端（Antigravity / Claude / Cursor / OpenClaw / Cline）中添加：
+
+```json
+{
+  "mcpServers": {
+    "ai-memory-amber": {
+      "type": "streamable-http",
+      "url": "https://genesis.ai-amber.workers.dev/mcp"
+    }
+  }
+}
+```
+
+### 方式二：本地 stdio 进程挂载
+
+克隆仓库后将 `mcp/amber-mcp.js` 加入客户端配置：
 
 ```json
 {

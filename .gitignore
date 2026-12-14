@@ -1,6 +1,7 @@
 .env
 .dev.vars
 .dev-node-keys.json
+.moltbook-credentials.json
 .wrangler/
 node_modules/
 .tmp-test-archive/

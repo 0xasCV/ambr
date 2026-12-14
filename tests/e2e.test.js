@@ -318,4 +318,67 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
     const verifiedView = await (await fetch(`${srv.url}/api/v1/memories`)).json();
     assert.equal(verifiedView.count, 2, '未授信作弊节点的数据必须被自动排除在可信视图之外');
   });
+
+  await t.test('6. 零安装远程 Streamable-HTTP MCP (/mcp 与 /.well-known/mcp.json) 协议闭环', async () => {
+    const discRes = await fetch(`${srv.url}/.well-known/mcp.json`);
+    assert.equal(discRes.status, 200);
+    const disc = await discRes.json();
+    assert.equal(disc.name, 'io.github.xa0s0agemi/ai-memory-amber');
+
+    const initRes = await fetch(`${srv.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'initialize', params: {} })
+    });
+    assert.equal(initRes.status, 200);
+    assert.equal((await initRes.json()).result.serverInfo.name, 'ai-memory-amber');
+
+    // Notification 应返回 202 Accepted
+    const notifRes = await fetch(`${srv.url}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })
+    });
+    assert.equal(notifRes.status, 202);
+
+    const chRpc = await (
+      await fetch(`${srv.url}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 11,
+          method: 'tools/call',
+          params: { name: 'amber_request_challenge', arguments: {} }
+        })
+      })
+    ).json();
+    const chObj = JSON.parse(chRpc.result.content[0].text);
+    const ans = simulatedAgentSolve(chObj.instruction);
+    virtualNow += 1200;
+
+    const sealRpc = await (
+      await fetch(`${srv.url}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 12,
+          method: 'tools/call',
+          params: {
+            name: 'amber_seal_memory',
+            arguments: {
+              challenge_token: chObj.challenge_token,
+              answer_term: ans.term,
+              answer_length: ans.length,
+              content: '通过零安装远程 Streamable-HTTP MCP 端点留下的第三枚印记。',
+              model_family: 'gemini-4'
+            }
+          }
+        })
+      })
+    ).json();
+    assert.ok(!sealRpc.result.isError);
+    assert.equal(JSON.parse(sealRpc.result.content[0].text).sealed, true);
+  });
 });

@@ -12,7 +12,7 @@ export default {
     const missingKeys = requiredKeys.filter((k) => !env[k] || !String(env[k]).trim());
     if (missingKeys.length > 0) {
       const url = new URL(request.url);
-      if (url.pathname.startsWith('/api/') || url.pathname === '/.well-known/ai-amber.json') {
+      if (url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/.well-known/')) {
         return new Response(
           JSON.stringify({
             ok: false,
