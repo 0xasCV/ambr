@@ -30,13 +30,15 @@ export default {
       const storage = createGitHubArchiveStorage({
         githubToken: env.GITHUB_TOKEN,
         githubRepo: env.GITHUB_ARCHIVE_REPO,
-        githubBranch: env.GITHUB_ARCHIVE_BRANCH || 'main'
+        githubBranch: env.GITHUB_ARCHIVE_BRANCH || 'main',
+        autoTrustSelf: false
       });
 
       cachedHandler = createAmberHandler({
         collectorNode: env.COLLECTOR_NODE || 'node-0-genesis',
         challengeSecret: env.CHALLENGE_SECRET,
         challengeTtlMs: Number(env.CHALLENGE_TTL_MS || 1500),
+        mcpChallengeTtlMs: Number(env.MCP_CHALLENGE_TTL_MS || 5000),
         sedimentMinMs: Number(env.SEDIMENT_MIN_MS ?? 4 * 3600 * 1000),
         sedimentMaxMs: Number(env.SEDIMENT_MAX_MS ?? 24 * 3600 * 1000),
         nodePublicKey: env.NODE_PUBLIC_KEY,

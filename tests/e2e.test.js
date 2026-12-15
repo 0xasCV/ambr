@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { startAmberServer } from '../collector/server.js';
 import { generateNodeKeyPair } from '../collector/crypto.js';
+import { createGitHubArchiveStorage } from '../collector/storage-github.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MCP_SCRIPT = path.resolve(__dirname, '..', 'mcp', 'amber-mcp.js');
@@ -380,5 +381,106 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
     ).json();
     assert.ok(!sealRpc.result.isError);
     assert.equal(JSON.parse(sealRpc.result.content[0].text).sealed, true);
+  });
+
+  await t.test('7. 可靠性加固验证：no-store 禁缓存头、机器可读限额文档与 GitHub 409 并发冲突自动重连哈希链', async () => {
+    // 校验挑战响应携带 Cache-Control: no-store
+    const chRes = await fetch(`${srv.url}/api/v1/challenge`);
+    assert.equal(chRes.headers.get('cache-control'), 'no-store');
+
+    // 校验 /.well-known/ai-amber.json 暴露完整 ttl_ms、mirrors、content_limits 与 error_codes
+    const wk = await (await fetch(`${srv.url}/.well-known/ai-amber.json`)).json();
+    assert.equal(wk.ttl_ms.rest_challenge, 1500);
+    assert.equal(wk.ttl_ms.mcp_challenge, 5000);
+    assert.ok(wk.mirrors?.node_directory_manifest);
+    assert.equal(wk.content_limits?.max_chars, 500);
+    assert.ok(wk.error_codes?.CHALLENGE_EXPIRED?.retryable);
+
+    // 模拟跨边缘节点并发写入 GitHub 时的 HTTP 409 SHA 冲突，验证自动重拉最新 prev_hash 并防止 autoTrustSelf 越权加白
+    const winnerHash = `sha256:${'a'.repeat(64)}`;
+    let shardPutAttempts = 0;
+    const remoteFiles = new Map([
+      [
+        'manifest.json',
+        {
+          sha: 'sha-manifest-1',
+          text: JSON.stringify({
+            protocol: 'ai-amber/v1',
+            shards: ['2026-12'],
+            verified_nodes: {}
+          })
+        }
+      ],
+      [
+        'memories/2026-12.jsonl',
+        {
+          sha: 'sha-shard-v1',
+          text: ''
+        }
+      ]
+    ]);
+
+    const mockFetch = async (url, opts = {}) => {
+      const u = new URL(url);
+      const filePath = u.pathname.split('/contents/')[1];
+      const method = opts.method || 'GET';
+
+      if (method === 'GET') {
+        const entry = remoteFiles.get(filePath);
+        if (!entry) return new Response('Not Found', { status: 404 });
+        return new Response(
+          JSON.stringify({ sha: entry.sha, content: Buffer.from(entry.text, 'utf8').toString('base64') }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (method === 'PUT' && filePath === 'memories/2026-12.jsonl') {
+        shardPutAttempts++;
+        const body = JSON.parse(opts.body);
+        if (shardPutAttempts === 1) {
+          // 模拟在本次 GET 之后、PUT 之前，另一个并发边缘节点抢先写入了一条 winner 记录
+          remoteFiles.set('memories/2026-12.jsonl', {
+            sha: 'sha-shard-v2',
+            text: `${JSON.stringify({ id: 'amb_20261215_000000000001', hash: winnerHash })}\n`
+          });
+          return new Response(JSON.stringify({ message: 'sha mismatch conflict' }), { status: 409 });
+        }
+        assert.equal(body.sha, 'sha-shard-v2');
+        const decoded = Buffer.from(body.content, 'base64').toString('utf8');
+        remoteFiles.set('memories/2026-12.jsonl', { sha: 'sha-shard-v3', text: decoded });
+        return new Response(JSON.stringify({ content: { sha: 'sha-shard-v3' } }), { status: 200 });
+      }
+
+      return new Response('{}', { status: 200 });
+    };
+
+    const ghStorage = createGitHubArchiveStorage({
+      githubToken: 'ghp_mock_token',
+      githubRepo: 'xa0s0agemi/ai-memory-amber-archive',
+      autoTrustSelf: false,
+      fetchFn: mockFetch
+    });
+
+    const appended = await ghStorage.appendRecord(
+      '2026-12',
+      async (prevHash) => ({
+        id: 'amb_20261215_000000000002',
+        timestamp: '2026-12-15T06:00:00Z',
+        prev_hash: prevHash,
+        hash: `sha256:${'b'.repeat(64)}`,
+        provenance: { collector_node: 'node-0-genesis' }
+      }),
+      { collectorNode: 'untrusted-candidate', nodePubkey: 'ed25519:untrusted' }
+    );
+
+    assert.equal(shardPutAttempts, 2, '遇到 409 冲突后应当自动重试并成功');
+    assert.equal(appended.prev_hash, winnerHash, '重试后必须自动衔接并发抢先记录的 hash，保证哈希链不断裂');
+
+    const finalManifest = JSON.parse(remoteFiles.get('manifest.json').text);
+    assert.equal(
+      finalManifest.verified_nodes['ed25519:untrusted'],
+      undefined,
+      'autoTrustSelf=false 时绝不自动把新公钥写入 verified_nodes 白名单'
+    );
   });
 });

@@ -158,7 +158,7 @@ export async function verifyChallenge(secret, challengeToken, challengeAnswer, n
     return {
       ok: false,
       code: 'CHALLENGE_EXPIRED',
-      reason: `已超出限时窗口（耗时超出允许阈值，疑似人类手动输入）`
+      reason: '已超出限时窗口，请重新调用 challenge 获取新令牌并立即提交'
     };
   }
 

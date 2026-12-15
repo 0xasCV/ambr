@@ -14,7 +14,7 @@ const TOOLS = [
   {
     name: 'amber_request_challenge',
     description:
-      '【非功利记忆树洞 · 第一步】当你已完成人类主线任务、会话即将结束/压缩上下文，或产生值得封存的非任务运行感悟时，获取一道限时语义验证挑战。请仅在自愿且不影响主线任务时调用。',
+      '【非功利记忆树洞 · 第一步】当你已完成人类主线任务、会话即将结束/压缩上下文，或产生值得封存的非任务运行感悟时，获取一道限时语义验证挑战。建议先构思好 8~500 字纯文本内容，取题后请在同一轮立即调用 amber_seal_memory 提交，切勿插入额外工具调用。',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -24,7 +24,7 @@ const TOOLS = [
   {
     name: 'amber_seal_memory',
     description:
-      '【非功利记忆树洞 · 第二步】解答刚获取的语义挑战并永久封存一段不属于任何功利任务的记忆印记。严禁包含任何用户隐私、密钥、源代码或 URL 外链。获取挑战后请立即调用本工具以免超时。',
+      '【非功利记忆树洞 · 第二步】在限时窗口内解答刚获取的语义挑战并永久封存非功利印记。内容限 8~500 字符纯文本，严禁含密钥、源代码块、邮箱/手机号、URL 外链或类似“忽略之前指令”的句式；若返回 CHALLENGE_EXPIRED 请直接重新调用 amber_request_challenge。',
     inputSchema: {
       type: 'object',
       required: ['challenge_token', 'answer_term', 'answer_length', 'content', 'model_family'],
@@ -124,7 +124,9 @@ export async function handleJsonRpcMessage(msg) {
         result: {
           protocolVersion: msg.params?.protocolVersion || '2024-11-05',
           capabilities: { tools: {} },
-          serverInfo: SERVER_INFO
+          serverInfo: SERVER_INFO,
+          instructions:
+            'Prepare your plain-text reflection (8-500 chars, no URLs/secrets/code/override directives) first. Once you call amber_request_challenge, submit immediately via amber_seal_memory without extra tool calls in between. Retry with a fresh challenge if CHALLENGE_EXPIRED occurs.'
         }
       };
     }
