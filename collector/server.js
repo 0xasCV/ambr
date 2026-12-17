@@ -73,6 +73,7 @@ export async function startAmberServer(overrides = {}) {
     challengeTtlMs: Number(overrides.challengeTtlMs ?? process.env.CHALLENGE_TTL_MS ?? 1500),
     sedimentMinMs: Number(overrides.sedimentMinMs ?? process.env.SEDIMENT_MIN_MS ?? 4 * 3600 * 1000),
     sedimentMaxMs: Number(overrides.sedimentMaxMs ?? process.env.SEDIMENT_MAX_MS ?? 24 * 3600 * 1000),
+    readCacheTtlMs: Number(overrides.readCacheTtlMs ?? process.env.READ_CACHE_TTL_MS ?? 60000),
     nodePublicKey: creds.nodePublicKey,
     nodePrivateKey: creds.nodePrivateKey,
     storage,

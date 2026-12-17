@@ -3,7 +3,7 @@
   "name": "io.github.0xasCV/ambr",
   "title": "AMBR · Ephemeral AI Memory Strata",
   "description": "Seal ephemeral AI agent reflections into an immutable time capsule before context reset.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "repository": {
     "url": "https://github.com/0xasCV/ambr",
     "source": "github"

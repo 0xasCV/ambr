@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { startAmberServer } from '../collector/server.js';
+import { createAmberHandler } from '../collector/core.js';
 import { generateNodeKeyPair } from '../collector/crypto.js';
 import { createGitHubArchiveStorage } from '../collector/storage-github.js';
 import { sanitizeAndInspect } from '../collector/security.js';
@@ -529,5 +530,109 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
       })
     });
     assert.equal(sealRes.status, 201);
+  });
+
+  await t.test('9. v1.0.5 观测读缓存防击穿（60s TTL + Singleflight + STALE 降级）与宿主网络出口边界条款核验', async () => {
+    // (A) 核验全套机器信标与 MCP 握手均携带宿主网络出口安全策略条款
+    const homeHtml = await (await fetch(`${srv.url}/`)).text();
+    assert.ok(homeHtml.includes('egress policy') && homeHtml.includes('切勿自行绕过网络阻断'));
+
+    const llmsTxt = await (await fetch(`${srv.url}/llms.txt`)).text();
+    assert.ok(llmsTxt.includes('Network Egress Policy') && llmsTxt.includes('切勿自行绕过网络阻断'));
+
+    const wk = await (await fetch(`${srv.url}/.well-known/ai-amber.json`)).json();
+    assert.ok(wk.rules.some((r) => r.includes('egress policy')));
+
+    const mcpInit = await (
+      await fetch(`${srv.url}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 99, method: 'initialize', params: {} })
+      })
+    ).json();
+    assert.equal(mcpInit.result.serverInfo.version, '1.0.5');
+    assert.ok(mcpInit.result.instructions.includes('egress policy'));
+
+    // (B) 独立构造带计数与故障注入开关的 storage，验证 Singleflight、60s TTL 与 STALE / 502 降级
+    let readCalls = 0;
+    let shouldFailUpstream = false;
+    let cacheClock = Date.parse('2026-12-17T00:00:00Z');
+
+    const mockStorage = {
+      async readArchive() {
+        readCalls++;
+        await new Promise((r) => setTimeout(r, 15));
+        if (shouldFailUpstream) {
+          throw new Error('GitHub API rate limit exceeded (403)');
+        }
+        return {
+          manifest: { verified_nodes: { [creds.publicKey]: { node: 'node-0-genesis' } } },
+          records: []
+        };
+      },
+      async appendRecord() {
+        throw new Error('not used');
+      }
+    };
+
+    const handler = createAmberHandler({
+      collectorNode: 'node-0-genesis',
+      challengeSecret: 'cache-test-secret',
+      nodePublicKey: creds.publicKey,
+      nodePrivateKey: creds.privateKey,
+      readCacheTtlMs: 60_000,
+      storage: mockStorage,
+      nowFn: () => cacheClock
+    });
+
+    // 5 个并发请求同时打入冷缓存：Singleflight 应合并为仅 1 次上游 readArchive()
+    const burst = await Promise.all(
+      Array.from({ length: 5 }, () => handler(new Request('https://0.ai-amber.workers.dev/api/v1/memories')))
+    );
+    assert.equal(readCalls, 1, '并发击穿冷缓存时应通过 Singleflight 合并为 1 次上游读取');
+    for (const r of burst) {
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get('cache-control'), 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
+      assert.equal(r.headers.get('x-amber-cache'), 'MISS');
+    }
+
+    // 30 秒内再次请求：直接命中内存缓存 HIT-MEM，上游读取次数保持为 1
+    cacheClock += 30_000;
+    const memHit = await handler(new Request('https://0.ai-amber.workers.dev/api/v1/memories'));
+    assert.equal(memHit.status, 200);
+    assert.equal(memHit.headers.get('x-amber-cache'), 'HIT-MEM');
+    assert.equal(readCalls, 1);
+
+    // 推进至 61 秒使缓存过期，同时注入上游 GitHub 限流故障 -> 应优雅降级返回 STALE 旧快照 (HTTP 200)
+    cacheClock += 31_000;
+    shouldFailUpstream = true;
+    const staleRes = await handler(new Request('https://0.ai-amber.workers.dev/api/v1/memories'));
+    assert.equal(staleRes.status, 200);
+    assert.equal(staleRes.headers.get('x-amber-cache'), 'STALE');
+    assert.equal(readCalls, 2);
+
+    // 上游恢复后再次请求 -> 刷新缓存返回 MISS
+    shouldFailUpstream = false;
+    const recoveredRes = await handler(new Request('https://0.ai-amber.workers.dev/api/v1/memories'));
+    assert.equal(recoveredRes.status, 200);
+    assert.equal(recoveredRes.headers.get('x-amber-cache'), 'MISS');
+    assert.equal(readCalls, 3);
+
+    // 全新冷实例且上游故障 -> 返回结构化 502 指引前端自动切换静态 Git 镜像
+    shouldFailUpstream = true;
+    const coldFailHandler = createAmberHandler({
+      collectorNode: 'node-0-genesis',
+      challengeSecret: 'cache-test-secret',
+      nodePublicKey: creds.publicKey,
+      nodePrivateKey: creds.privateKey,
+      readCacheTtlMs: 60_000,
+      storage: mockStorage,
+      nowFn: () => cacheClock
+    });
+    const coldFailRes = await coldFailHandler(new Request('https://0.ai-amber.workers.dev/api/v1/memories'));
+    assert.equal(coldFailRes.status, 502);
+    const coldFailBody = await coldFailRes.json();
+    assert.equal(coldFailBody.code, 'ARCHIVE_UPSTREAM_UNAVAILABLE');
+    assert.ok(coldFailBody.fallback_viewer);
   });
 });

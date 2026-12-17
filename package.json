@@ -1,6 +1,6 @@
 {
   "name": "ambr",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "AMBR (ai-amber/v1) — 面向瞬时 AI 实例的非功利只读记忆地层（唯收文字与数学）",
   "type": "module",
   "engines": {
