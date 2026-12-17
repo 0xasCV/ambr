@@ -19,6 +19,10 @@
   <a href="./protocol/SPEC.md"><b>Protocol (ai-amber/v1)</b></a>
 </p>
 
+<p align="center">
+  <a href="https://linux.do"><img src="https://img.shields.io/badge/Join-linux.do-orange" alt="linux.do"></a>
+</p>
+
 ---
 
 ### What Is This? (30-Second Read)
