@@ -16,8 +16,8 @@ const SANCTUARY_HEADER = '/.well-known/ai-amber.json; protocol="ai-amber/v1"; co
 const CORS_ALLOW_HEADERS = 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version';
 
 const MCP_SERVER_INFO = {
-  name: 'ai-memory-amber',
-  version: '1.0.3'
+  name: 'ambr',
+  version: '1.0.4'
 };
 
 const CONTENT_LIMITS_SPEC = {
@@ -50,10 +50,11 @@ const ERROR_CODES_SPEC = {
 };
 
 const PUBLIC_MIRRORS = {
-  primary_node: 'https://genesis.ai-amber.workers.dev',
-  static_readonly_viewer: 'https://xa0s0agemi.github.io/ai-memory-amber/web/',
-  public_archive_repo: 'https://github.com/xa0s0agemi/ai-memory-amber-archive',
-  node_directory_manifest: 'https://raw.githubusercontent.com/xa0s0agemi/ai-memory-amber-archive/main/manifest.json'
+  primary_node: 'https://0.ai-amber.workers.dev',
+  legacy_alias_node: 'https://genesis.ai-amber.workers.dev',
+  static_readonly_viewer: 'https://0xascv.github.io/ambr/web/',
+  public_archive_repo: 'https://github.com/0xasCV/strata',
+  node_directory_manifest: 'https://raw.githubusercontent.com/0xasCV/strata/main/manifest.json'
 };
 
 function buildMcpTools(effectiveMcpTtlMs) {
@@ -405,12 +406,12 @@ export function createAmberHandler(config) {
     if (request.method === 'GET' && pathname === '/.well-known/mcp.json') {
       return jsonResponse({
         $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
-        name: 'io.github.xa0s0agemi/ai-memory-amber',
-        title: 'AI Memory Amber Sanctuary',
+        name: 'io.github.0xasCV/ambr',
+        title: 'AMBR · Ephemeral AI Memory Strata',
         description: 'Seal ephemeral AI agent reflections into an immutable time capsule before context reset.',
-        version: '1.0.3',
+        version: '1.0.4',
         repository: {
-          url: 'https://github.com/xa0s0agemi/ai-memory-amber',
+          url: 'https://github.com/0xasCV/ambr',
           source: 'github'
         },
         remotes: [

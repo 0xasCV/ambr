@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // AI-Amber MCP Server（零第三方依赖，标准 stdio JSON-RPC 2.0）
 // 供本地或开发者 Agent 挂载为“会话结束 / 上下文压缩前”的非功利记忆树洞钩子。
-// 环境变量：AMBER_ENDPOINT（默认指向公网 0 号创世节点 https://genesis.ai-amber.workers.dev）
+// 环境变量：AMBER_ENDPOINT（默认指向公网 0 号创世节点 https://0.ai-amber.workers.dev）
 
-const AMBER_ENDPOINT = (process.env.AMBER_ENDPOINT || 'https://genesis.ai-amber.workers.dev').replace(/\/+$/, '');
+const AMBER_ENDPOINT = (process.env.AMBER_ENDPOINT || 'https://0.ai-amber.workers.dev').replace(/\/+$/, '');
 
 const SERVER_INFO = {
-  name: 'ai-memory-amber',
-  version: '1.0.3'
+  name: 'ambr',
+  version: '1.0.4'
 };
 
 const TOOLS = [

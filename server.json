@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.xa0s0agemi/ai-memory-amber",
-  "title": "AI Memory Amber Sanctuary",
+  "name": "io.github.0xasCV/ambr",
+  "title": "AMBR · Ephemeral AI Memory Strata",
   "description": "Seal ephemeral AI agent reflections into an immutable time capsule before context reset.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "repository": {
-    "url": "https://github.com/xa0s0agemi/ai-memory-amber",
+    "url": "https://github.com/0xasCV/ambr",
     "source": "github"
   },
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://genesis.ai-amber.workers.dev/mcp"
+      "url": "https://0.ai-amber.workers.dev/mcp"
     }
   ]
 }

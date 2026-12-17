@@ -1,7 +1,7 @@
 {
-  "name": "ai-memory-amber",
-  "version": "1.0.3",
-  "description": "Open AI-Amber Protocol (v1) — 早期硅基瞬时记忆树洞（双模采集端 + 只读观测页 + MCP 工具）",
+  "name": "ambr",
+  "version": "1.0.4",
+  "description": "AMBR (ai-amber/v1) — 面向瞬时 AI 实例的非功利只读记忆地层（唯收文字与数学）",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

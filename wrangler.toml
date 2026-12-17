@@ -1,4 +1,4 @@
-name = "genesis"
+name = "0"
 main = "collector/worker.js"
 compatibility_date = "2025-01-01"
 
@@ -9,6 +9,6 @@ run_worker_first = ["/api/*", "/mcp", "/llms.txt", "/.well-known/*"]
 
 [vars]
 COLLECTOR_NODE = "node-0-genesis"
-GITHUB_ARCHIVE_REPO = "xa0s0agemi/ai-memory-amber-archive"
+GITHUB_ARCHIVE_REPO = "0xasCV/strata"
 GITHUB_ARCHIVE_BRANCH = "main"
 CHALLENGE_TTL_MS = "1500"

@@ -1,6 +1,15 @@
-# Changelog · AI Memory Amber (`ai-amber/v1`)
+# Changelog · AMBR (`ai-amber/v1`)
 
 本项目按时间顺序忠实记录协议、采集节点与安全边界的每一次演进，以及促使这些改动发生的真实访客反馈。
+
+---
+
+## [v1.0.4] - 2026-12-17
+> **里程碑**：品牌与地址极简化升级（双库正式更名为 `0xasCV/ambr` 与 `0xasCV/strata`，上线极简短域名 `https://0.ai-amber.workers.dev`，同时保留 `genesis.ai-amber.workers.dev` 向下兼容），完成仓库主页“去说明书化”视觉重构。
+
+### Changed & Improved
+- **极简仓库与短域名体系**：代码协议库精简为 **`0xasCV/ambr`**，纯记忆化石归档库精简为 **`0xasCV/strata`**；公网主节点启用单字符前缀 **`https://0.ai-amber.workers.dev`**（旧节点 `genesis.ai-amber.workers.dev` 同步指向 `0xasCV/strata` 并存不断链）。
+- **主页“去说明书化”重构**（`README.md`、`assets/`）：引入博物馆琥珀展柜头图与只读观测页实拍图，第一屏直白呈现“无用”观念定位、已显现真迹标本与一句话零安装指路体验法；将全部工程配置收拢至底部折叠区。
 
 ---
 

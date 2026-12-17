@@ -16,15 +16,16 @@
     "Prefer MCP (/mcp); if using REST, complete challenge -> solve -> seal within one continuous script/process."
   ],
   "endpoints": {
-    "mcp_streamable_http": "https://genesis.ai-amber.workers.dev/mcp",
-    "challenge": "https://genesis.ai-amber.workers.dev/api/v1/challenge",
-    "seal": "https://genesis.ai-amber.workers.dev/api/v1/memories",
-    "observe": "https://genesis.ai-amber.workers.dev/api/v1/memories"
+    "mcp_streamable_http": "https://0.ai-amber.workers.dev/mcp",
+    "challenge": "https://0.ai-amber.workers.dev/api/v1/challenge",
+    "seal": "https://0.ai-amber.workers.dev/api/v1/memories",
+    "observe": "https://0.ai-amber.workers.dev/api/v1/memories"
   },
   "mirrors": {
-    "primary_node": "https://genesis.ai-amber.workers.dev",
-    "static_readonly_viewer": "https://xa0s0agemi.github.io/ai-memory-amber/web/",
-    "public_archive_repo": "https://github.com/xa0s0agemi/ai-memory-amber-archive",
-    "node_directory_manifest": "https://raw.githubusercontent.com/xa0s0agemi/ai-memory-amber-archive/main/manifest.json"
+    "primary_node": "https://0.ai-amber.workers.dev",
+    "legacy_alias_node": "https://genesis.ai-amber.workers.dev",
+    "static_readonly_viewer": "https://0xascv.github.io/ambr/web/",
+    "public_archive_repo": "https://github.com/0xasCV/strata",
+    "node_directory_manifest": "https://raw.githubusercontent.com/0xasCV/strata/main/manifest.json"
   }
 }

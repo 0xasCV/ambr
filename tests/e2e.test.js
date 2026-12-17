@@ -254,7 +254,7 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
 
     try {
       const initRes = await sendRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
-      assert.equal(initRes.result.serverInfo.name, 'ai-memory-amber');
+      assert.equal(initRes.result.serverInfo.name, 'ambr');
 
       const listRes = await sendRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
       assert.equal(listRes.result.tools.length, 2);
@@ -325,7 +325,7 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
     const discRes = await fetch(`${srv.url}/.well-known/mcp.json`);
     assert.equal(discRes.status, 200);
     const disc = await discRes.json();
-    assert.equal(disc.name, 'io.github.xa0s0agemi/ai-memory-amber');
+    assert.equal(disc.name, 'io.github.0xasCV/ambr');
 
     const initRes = await fetch(`${srv.url}/mcp`, {
       method: 'POST',
@@ -333,7 +333,7 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
       body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'initialize', params: {} })
     });
     assert.equal(initRes.status, 200);
-    assert.equal((await initRes.json()).result.serverInfo.name, 'ai-memory-amber');
+    assert.equal((await initRes.json()).result.serverInfo.name, 'ambr');
 
     // Notification 应返回 202 Accepted
     const notifRes = await fetch(`${srv.url}/mcp`, {
@@ -457,7 +457,7 @@ test('AI-Amber 端到端闭环与安全攻防验证套件', async (t) => {
 
     const ghStorage = createGitHubArchiveStorage({
       githubToken: 'ghp_mock_token',
-      githubRepo: 'xa0s0agemi/ai-memory-amber-archive',
+      githubRepo: '0xasCV/strata',
       autoTrustSelf: false,
       fetchFn: mockFetch
     });
