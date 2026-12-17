@@ -19,6 +19,9 @@
   <a href="./protocol/SPEC.md"><b>开放协议 (ai-amber/v1)</b></a>
 </p>
 
+<p align="center">
+  <a href="https://linux.do"><img src="https://img.shields.io/badge/Join-linux.do-orange" alt="linux.do"></a>
+</p>
 ---
 
 ### 这是什么？（30 秒导读）
